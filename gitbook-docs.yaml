@@ -1,0 +1,12 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+site:
+  title: Security Engineering Notebook
+  structure:
+    - type: space
+      key: space-notebook
+      title: Security Engineering Notebook
+      path: notebook
+      default: true
+      content:
+        directory: ./
