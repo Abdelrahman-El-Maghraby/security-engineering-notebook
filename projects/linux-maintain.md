@@ -35,7 +35,7 @@ sudo reboot          # <- the line that taught me the most
 * **Blind driver installs.** It installed a specific Realtek Wi-Fi driver and VMware tools whether or not the hardware was actually there.
 * **No record of what it did.** No logs, no backups. If something broke, I had no idea what changed.
 
-The day it bit me, I ran it over SSH on a box I actually cared about, and the hardcoded `sudo reboot` cut the session out from under me — no prompt, no warning, just a dead connection. I sat there waiting on a machine that wasn't coming back, with no log to tell me whether the upgrade had finished or left `dpkg` half-configured. That was the lesson: a script that makes irreversible changes and then reboots, while keeping no record of what it did, isn't a convenience. It's a way to brick a machine politely.
+Running it over SSH on a machine I relied on made the risk concrete: the hardcoded `sudo reboot` dropped the session with no prompt, and there was no log to show whether the upgrade had finished or left `dpkg` half-configured. The lesson: a script that makes irreversible changes, reboots, and keeps no record of what it did isn't a convenience. It's a liability on any machine that matters.
 
 **The lesson that forced Stage 2:** a maintenance script that can't tell the difference between *my laptop*, *a VM*, and *a server* — and reboots all of them blindly — is more dangerous than doing nothing.
 
@@ -142,7 +142,7 @@ The safe procedure: validate with `sshd -t`, then **reload** instead of restarti
 
 That risk is exactly why this tool **audits SSH but never edits `sshd_config`**. It reports `PermitRootLogin yes`, `PermitEmptyPasswords yes` and password authentication, and leaves the change to an administrator holding an open session.
 
-**Known limitation and planned fix:** the audit reads the last value of each directive in `/etc/ssh/sshd_config`. OpenSSH uses the first value it reads, and many Debian and Ubuntu installs set values in `/etc/ssh/sshd_config.d/*.conf` drop-in files. The planned fix is to read the effective configuration from `sshd -T`, which resolves both.
+**How the audit reads SSH settings:** it uses the configuration sshd actually applies. When possible it asks the daemon itself (`sshd -T`). Otherwise it reads the files the way sshd does: the first value of a setting wins, `Include` drop-ins in `/etc/ssh/sshd_config.d/` are followed, and conditional `Match` blocks are not counted as global settings.
 
 ---
 

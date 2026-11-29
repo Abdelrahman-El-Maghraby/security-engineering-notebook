@@ -20,7 +20,7 @@ Most recently I chained web, container, and Kubernetes flaws to reach a live Ama
 I don't treat offense and defense as separate disciplines, and I don't treat the *finished* version of anything as the whole story. The way I work shows up in three habits:
 
 * **I rewrite when something fails me.** My Linux tool went through three rewrites and my ransomware detector through four before it grew into a full platform — each one because the previous version let a real problem through. The [project pages](projects/README.md) are written as those journeys, not as feature lists, because the *why behind each rewrite* is the actual skill.
-* **I exploit by hand to understand the primitive.** In the [EKS engagement](ctf/thndr-eks.md) I chained the SQLi and command injection manually in Burp rather than reaching for SQLmap — and the most valuable parts of that writeup are the moments I was *wrong* and had to debug out of it.
+* **I exploit by hand to understand the primitive.** In the [EKS engagement](ctf/thndr-eks.md) I chained the SQLi and command injection manually in Burp rather than reaching for SQLmap — and the most valuable parts of that writeup are the misleading errors and how I diagnosed them.
 * **I assume the input is hostile.** When I added an LLM to a security tool, I treated it as an attack surface (prompt-injection hardening, local-only inference), because in that tool the input literally *is* hostile.
 
 ## What I focus on

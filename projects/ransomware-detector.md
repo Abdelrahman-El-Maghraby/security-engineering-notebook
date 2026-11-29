@@ -37,7 +37,7 @@ If signatures can't recognize *new* malice, something has to *reason* about it. 
 
 **This worked — and immediately created two problems I had to be honest about:**
 
-1. **OPSEC.** I was shipping document content off to a third-party cloud API. For a tool whose entire job is analyzing *suspicious and potentially sensitive* files, mailing those files to OpenAI is exactly the wrong instinct. (Flagged for later — fixed in Stage 4.)
+1. **OPSEC.** I was shipping document content off to a third-party cloud API. For a tool whose entire job is analyzing *suspicious and potentially sensitive* files, mailing those files to OpenAI is the opposite of what it should do. (Flagged for later — fixed in Stage 4.)
 2. **Blind spots.** The LLM can only reason about *text*. A scanned invoice or an image-only PDF has no extractable text, so it sailed straight past the smartest layer in the system.
 
 I reached for an LLM instead of writing more rules because rules only catch what I already thought to describe. A YARA signature or a macro heuristic is me encoding a pattern I've *already seen* — it does nothing for the obfuscated or the genuinely novel. I wanted a layer that could read a document the way an analyst would and reason about whether its content and structure looked like a lure or a dropper, with no prior signature to lean on. The LLM gave me that semantic judgment — and immediately created the OPSEC problem in the next stage, which turned out to be its own lesson.

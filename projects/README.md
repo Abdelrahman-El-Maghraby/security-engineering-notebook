@@ -27,6 +27,6 @@ Three projects, two disciplines — each written as a **build log**, not a featu
 
 ## Why told this way
 
-The polished result is on GitHub already. What a CV and a repo README *can't* show is the reasoning — the moment a signature detector let a known-malicious file through, or the hour I spent reading a Kubernetes `403` as an RBAC denial when it was a ResourceQuota. **That reasoning is the part that's hard to fake and the part that matters in an interview.** So that's what these pages foreground.
+The polished result is on GitHub already. What a CV and a repo README *can't* show is the reasoning — the moment a signature detector let a known-malicious file through, or a Kubernetes `403` that looked like an RBAC denial but came from a ResourceQuota. **That reasoning is the part that's hard to fake and the part that matters in an interview.** So that's what these pages foreground.
 
 Across all three you'll see the same instinct from [whoami](../whoami.md): build it, watch it fail, rewrite it — and assume the input is hostile.
