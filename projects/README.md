@@ -9,7 +9,7 @@ Three projects, two disciplines — each written as a **build log**, not a featu
   <tbody>
     <tr>
       <td><strong>Hybrid Ransomware Detection System</strong><br>Python · my graduation project</td>
-      <td>4 rewrites: hash + VirusTotal → + cloud LLM → + OCR → a 7-layer hybrid with a <em>local</em> AI brain. Each layer exists because an earlier version let a real threat through.</td>
+      <td>Rewrites: hash + VirusTotal → + cloud LLM → + OCR → a 7-layer hybrid → Aegis Sentinel 4.8, a 20-layer scanner with a <em>local-first</em> AI layer. Each layer exists because an earlier version let a real threat through.</td>
       <td><a href="ransomware-detector.md">Read the journey →</a></td>
     </tr>
     <tr>
