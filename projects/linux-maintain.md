@@ -35,7 +35,7 @@ sudo reboot          # <- the line that taught me the most
 * **Blind driver installs.** It installed a specific Realtek Wi-Fi driver and VMware tools whether or not the hardware was actually there.
 * **No record of what it did.** No logs, no backups. If something broke, I had no idea what changed.
 
-The day it bit me, I ran it over SSH on a box I actually cared about, and the hardcoded `sudo reboot` cut the session out from under me — no prompt, no warning, just a dead connection. I sat there waiting on a machine that wasn't coming back, with no log to tell me whether the upgrade had finished or left `dpkg` half-configured. That was the lesson: a script that makes irreversible changes and then reboots, while keeping no record of what it did, isn't a convenience. It's a way to brick a machine politely.
+Running it over SSH on a machine I relied on made the risk concrete: the hardcoded `sudo reboot` dropped the session with no prompt, and there was no log to show whether the upgrade had finished or left `dpkg` half-configured. The lesson: a script that makes irreversible changes, reboots, and keeps no record of what it did isn't a convenience. It's a liability on any machine that matters.
 
 **The lesson that forced Stage 2:** a maintenance script that can't tell the difference between *my laptop*, *a VM*, and *a server* — and reboots all of them blindly — is more dangerous than doing nothing.
 
@@ -92,6 +92,57 @@ This is also where the tool started reflecting how I think as an attacker. The a
 ## What three rewrites taught me
 
 At v1, I thought good code was code that did the job: if it ran the commands and the machine came back up, it worked. By v3 I'd inverted that completely. Good code assumes it *will* fail, and makes that failure loud and reversible — `set -Eeuo pipefail` with an `ERR` trap so it dies where it breaks instead of limping on (the `-E` is what makes the trap fire inside functions, which the earlier versions silently got wrong), a real `--dry-run` so nothing happens that I haven't previewed, and snapshots plus per-file backups so every change has an undo. That shift — reversible and previewable first, clever second — is the same instinct I bring to a target now: map the blast radius before you pull the trigger, and never make a change you can't walk back.
+
+---
+
+## Questions reviewers ask
+
+### 1. Which SUID binaries are the most dangerous, and how do you tell a normal one from a suspicious one?
+
+A SUID binary runs with its owner's privileges, usually root. It becomes a privilege-escalation path when the program can be made to do something its author never intended: spawn a shell, run a command, or read or write an arbitrary file. [GTFOBins](https://gtfobins.github.io/) catalogues these. The classic examples, if they ever carry the SUID bit:
+
+| Binary | Why it's dangerous with SUID |
+|---|---|
+| `bash`, `sh` | `bash -p` keeps the elevated effective UID, which gives an instant root shell |
+| `find` | `find . -exec /bin/sh -p \;` runs a shell as the owner |
+| `vim`, `less`, `more` | Shell escapes (`:!sh`, `!sh`) and arbitrary file read or write |
+| `python`, `perl` | Reset the UID and `exec` a shell in one line |
+| `cp`, `tar`, `env` | Overwrite `/etc/passwd` or `sudoers`, or run a program with the inherited privileges |
+
+On a clean Debian or Ubuntu system none of these are SUID. Normal SUID binaries are a short, well-known list: `passwd`, `su`, `sudo`, `mount`, `umount`, `chsh`, `newgrp`, `gpasswd`, plus a few helpers such as `pkexec` and `dbus-daemon-launch-helper`.
+
+**Telling normal from suspicious** comes down to four questions:
+
+1. **Location.** SUID or SGID in `/tmp`, `/var/tmp`, `/dev/shm`, `/home`, `/root`, `/srv`, `/mnt` or `/media` is almost never legitimate. `--audit-perms` flags these automatically.
+2. **Ownership.** Does a package own the file (`dpkg -S /path`), and does it still match the packaged checksum (`dpkg --verify`, `debsums -c`)? An unowned or modified SUID binary is a red flag.
+3. **Baseline.** Compare the full SUID/SGID list with a known-good install of the same release. `--audit-perms` writes the complete list to the report, so two runs can be diffed.
+4. **Context.** A recent modification time, an owner that isn't root, or a binary that appears on GTFOBins deserves immediate review.
+
+What the tool does today: it lists every SUID/SGID file under the standard system paths (`-xdev`, one filesystem each), flags those in unusual writable locations, and reports world-writable files and world-writable directories that lack the sticky bit. Package-ownership verification and GTFOBins matching are the natural next additions.
+
+### 2. Why `--dry-run` and backups, and which SSH setting is most likely to lock you out of a server?
+
+On a production server a maintenance mistake isn't a bug report. It's an outage, and sometimes it costs you your only way back in. So the tool is designed around three rules:
+
+- **Preview first.** `--dry-run` prints every command and changes nothing. Aggressive repairs are opt-in flags you can rehearse before running them for real.
+- **Every change has an undo.** Each file is backed up to `<file>.bak_<timestamp>` before it's touched. `--backup-etc` archives `/etc` first, and `--snapshot` is fail-closed: if no snapshot tool works, the run stops **before** any package change.
+- **Stop at the first failure.** `set -Eeuo pipefail` with an `ERR` trap stops at the exact failing line instead of continuing on a half-changed system, and the alert hook reports it.
+
+**The SSH settings that cause lockouts:**
+
+| Change | How it locks you out |
+|---|---|
+| `PasswordAuthentication no` | Applied before a working key is in `authorized_keys`, or while that file has the wrong ownership or permissions (`StrictModes`) |
+| `PermitRootLogin no` | Applied when root is the only account that can log in or use `sudo` |
+| New `Port` | sshd moves to a port that the firewall (`ufw`, `nftables`, a cloud security group) still blocks |
+| `AllowUsers` / `AllowGroups` | A typo or a missing group silently excludes every administrator |
+| Any syntax error | `sshd` fails to start on the next restart |
+
+The safe procedure: validate with `sshd -t`, then **reload** instead of restarting so existing sessions survive. Test a new login from a second terminal while the first session stays open, and keep console or out-of-band access available.
+
+That risk is exactly why this tool **audits SSH but never edits `sshd_config`**. It reports `PermitRootLogin yes`, `PermitEmptyPasswords yes` and password authentication, and leaves the change to an administrator holding an open session.
+
+**How the audit reads SSH settings:** it uses the configuration sshd actually applies. When possible it asks the daemon itself (`sshd -T`). Otherwise it reads the files the way sshd does: the first value of a setting wins, `Include` drop-ins in `/etc/ssh/sshd_config.d/` are followed, and conditional `Match` blocks are not counted as global settings.
 
 ---
 

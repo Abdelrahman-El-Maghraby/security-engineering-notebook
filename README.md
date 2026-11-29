@@ -33,8 +33,8 @@ Each of these is told as an evolution, not a feature list:
 
 | | What it is | The journey |
 | --- | --- | --- |
-| ⚔️ **[Thndr EKS Pentest](ctf/thndr-eks.md)** | A live Amazon EKS compromise, web → root → cluster. **4/5 flags.** | 5 attack phases — *with the wrong turns that taught me the most* |
-| 🛡️ **[Ransomware Detector](projects/ransomware-detector.md)** | A 7-layer document threat engine with a local AI brain. | 4 rewrites: hash → +LLM → +OCR → 7-layer hybrid |
+| ⚔️ **[Thndr EKS Pentest](ctf/thndr-eks.md)** | A live Amazon EKS compromise, web → root → cluster. **4/5 flags.** | 5 attack phases — *with the dead ends and how each was diagnosed* |
+| 🛡️ **[Ransomware Detector](projects/ransomware-detector.md)** | Aegis Sentinel 4.8: a 20-layer defensive scanner with a local-first AI layer, REST API and Docker deployment. | Rewrites: hash → +LLM → +OCR → 7-layer hybrid → 4.8 platform |
 | 🐧 **[Linux Maintenance & Audit Tool](projects/linux-maintain.md)** | A safe-by-default system & security-audit tool. | 3 rewrites: 86-line apt wrapper → 600-line maintainer → security auditor |
 
 ## What you'll find here

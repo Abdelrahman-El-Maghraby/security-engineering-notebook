@@ -9,7 +9,7 @@ Three projects, two disciplines — each written as a **build log**, not a featu
   <tbody>
     <tr>
       <td><strong>Hybrid Ransomware Detection System</strong><br>Python · my graduation project</td>
-      <td>4 rewrites: hash + VirusTotal → + cloud LLM → + OCR → a 7-layer hybrid with a <em>local</em> AI brain. Each layer exists because an earlier version let a real threat through.</td>
+      <td>Rewrites: hash + VirusTotal → + cloud LLM → + OCR → a 7-layer hybrid → Aegis Sentinel 4.8, a 20-layer scanner with a <em>local-first</em> AI layer. Each layer exists because an earlier version let a real threat through.</td>
       <td><a href="ransomware-detector.md">Read the journey →</a></td>
     </tr>
     <tr>
@@ -27,6 +27,6 @@ Three projects, two disciplines — each written as a **build log**, not a featu
 
 ## Why told this way
 
-The polished result is on GitHub already. What a CV and a repo README *can't* show is the reasoning — the moment a signature detector let a known-malicious file through, or the hour I spent reading a Kubernetes `403` as an RBAC denial when it was a ResourceQuota. **That reasoning is the part that's hard to fake and the part that matters in an interview.** So that's what these pages foreground.
+The polished result is on GitHub already. What a CV and a repo README *can't* show is the reasoning — the moment a signature detector let a known-malicious file through, or a Kubernetes `403` that looked like an RBAC denial but came from a ResourceQuota. **That reasoning is the part that's hard to fake and the part that matters in an interview.** So that's what these pages foreground.
 
 Across all three you'll see the same instinct from [whoami](../whoami.md): build it, watch it fail, rewrite it — and assume the input is hostile.
